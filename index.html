@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resort Dining Experience</title>
+    <style>
+
+/* ===== RESET ===== */
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:'Georgia',serif;
+color:#2d5016;
+background-color:#f5f5f0;
+line-height:1.6;
+}
+
+.container{
+max-width:1200px;
+margin:0 auto;
+padding:0 20px;
+}
+
+/* ===== HERO ===== */
+.hero{
+position:relative;
+height:100vh;
+background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+background-size:cover;
+background-position:center;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+color:white;
+}
+
+.hero::before{
+content:'';
+position:absolute;
+inset:0;
+background:rgba(0,0,0,.4);
+}
+
+.hero-content{
+position:relative;
+z-index:1;
+}
+
+.hero h1{
+font-size:3rem;
+margin-bottom:10px;
+font-weight:300;
+}
+
+.hero p{
+font-size:1.2rem;
+margin-bottom:20px;
+}
+
+.btn{
+background-color:#4a7c59;
+color:white;
+padding:12px 24px;
+text-decoration:none;
+border-radius:5px;
+font-size:1rem;
+transition:background-color .3s ease;
+display:inline-block;
+}
+
+.btn:hover{
+background-color:#3a5f47;
+}
+
+/* ===== SECTION SPACING ===== */
+section{
+padding:90px 0;
+}
+
+@media (max-width:600px){
+section{
+padding:64px 0;
+}
+}
+
+/* ===== HEADINGS ===== */
+h2{
+  font-size:2.5rem;
+  text-align:center;
+  margin:90px 0 70px;
+}
+
+/* ===== MENU GRID DESKTOP ===== */
+.menu-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:30px;
+justify-items:center;
+}
+
+/* ===== CARD ===== */
+.menu-item{
+width:100%;
+max-width:320px;
+
+display:flex;
+flex-direction:column;
+align-items:center;
+
+background:white;
+border-radius:12px;
+box-shadow:0 6px 14px rgba(0,0,0,.12);
+overflow:hidden;
+
+margin:0;
+transition:transform .3s ease;
+}
+
+.menu-item:hover{
+transform:translateY(-6px);
+}
+
+/* IMAGE */
+.menu-item img{
+width:100%;
+height:240px;
+object-fit:cover;
+flex-shrink:0;
+}
+
+/* TITLE */
+.menu-item h3{
+font-size:1.35rem;
+margin:16px 12px 6px;
+text-align:center;
+word-wrap:break-word;
+overflow-wrap:anywhere;
+}
+
+/* DESCRIPTION */
+.menu-item p{
+font-size:.95rem;
+text-align:center;
+padding:0 16px;
+}
+
+/* PRICE */
+.menu-item .price{
+margin-top:auto;
+padding-bottom:18px;
+font-weight:bold;
+color:#4a7c59;
+text-align:center;
+}
+
+/* ===== RESERVE ===== */
+.reserve{
+text-align:center;
+background-color:#e8f5e8;
+padding:40px 20px;
+}
+
+.reserve h2{
+margin-bottom:20px;
+}
+
+.reserve p{
+margin-bottom:30px;
+}
+
+/* ===== MOBILE — HORIZONTAL MENU ===== */
+@media (max-width:600px){
+
+.container{
+padding:0 14px;
+}
+
+.hero{
+height:80vh;
+}
+
+.hero h1{
+font-size:2.4rem;
+}
+
+.hero p{
+font-size:1.05rem;
+}
+
+/* horizontal scroll */
+.menu-grid{
+display:grid;
+grid-auto-flow:column;
+grid-auto-columns:80%;
+overflow-x:auto;
+gap:16px;
+padding-bottom:12px;
+
+scroll-snap-type:x mandatory;
+-webkit-overflow-scrolling:touch;
+}
+
+/* card snap */
+.menu-item{
+scroll-snap-align:start;
+max-width:none;
+}
+
+/* smaller image */
+.menu-item img{
+height:210px;
+}
+
+/* text scale */
+.menu-item h3{
+font-size:1.2rem;
+}
+
+.menu-item p{
+font-size:.92rem;
+}
+
+.menu-item .price{
+font-size:1.05rem;
+}
+
+/* hide scrollbar */
+.menu-grid::-webkit-scrollbar{
+display:none;
+}
+.menu-grid{
+-ms-overflow-style:none;
+scrollbar-width:none;
+}
+
+}
+
+/* ===== CART BUTTON ===== */
+.cart-btn{
+position:fixed;
+bottom:24px;
+right:24px;
+background:#4a7c59;
+color:white;
+border:none;
+padding:14px 18px;
+border-radius:50px;
+cursor:pointer;
+font-size:1rem;
+z-index:999;
+box-shadow:0 6px 14px rgba(0,0,0,.2);
+}
+
+.cart-count{
+background:red;
+color:white;
+font-size:.75rem;
+padding:2px 6px;
+border-radius:50%;
+margin-left:6px;
+}
+
+/* ===== CART SIDEBAR ===== */
+.cart-panel{
+position:fixed;
+top:0;
+right:-420px;
+width:380px;
+max-width:90%;
+height:100%;
+background:white;
+box-shadow:-6px 0 20px rgba(0,0,0,.15);
+padding:24px;
+transition:.4s ease;
+z-index:1000;
+display:flex;
+flex-direction:column;
+}
+
+.cart-panel.active{
+right:0;
+}
+
+.cart-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+.cart-items{
+flex:1;
+overflow:auto;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin-bottom:12px;
+font-size:.9rem;
+}
+
+.cart-item span{
+flex:1;
+}
+
+.cart-controls button{
+background:#4a7c59;
+color:white;
+border:none;
+padding:2px 8px;
+cursor:pointer;
+border-radius:4px;
+margin:0 3px;
+}
+
+.cart-footer{
+border-top:1px solid #ddd;
+padding-top:16px;
+}
+
+.add-cart{
+margin:14px 0 18px;
+background:#4a7c59;
+color:white;
+border:none;
+padding:8px 18px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.add-cart:hover{
+background:#3a5f47;
+}
+
+</style>
+
+</head>
+
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Dining Experience</h1>
+            <p>Indulge in a premium, relaxing dining experience at our resort. Perfect for couples, families, and staycation guests.</p>
+            <a href="#reserve" class="btn">Reserve Now</a>
+        </div>
+    </section>
+
+    <!-- Signature Dishes -->
+    <section id="signature-dishes" class="container">
+        <h2>Signature Dishes</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Highland Grilled Beef">
+                <h3>Highland Grilled Beef</h3>
+                <p>Australian beef, rosemary sauce</p>
+                <div class="price">Rp 235.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Pan-Seared Salmon">
+                <h3>Ayam Bakar Rempah</h3>
+                <p>Lemon butter, seasonal vegetables</p>
+                <div class="price">Rp 165.000</div>
+            </div>
+            <div class="menu-item" data-name="Ayam Bakar Rempah Nusantara" data-price="95000">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Ayam Bakar Rempah Nusantara">
+                <h3>Ayam Bakar Rempah Nusantara</h3>
+                <p>Sambal matah, steamed rice</p>
+                <div class="price">Rp 95.000</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Starter -->
+    <section id="dessert-drinks" class="container">
+        <h2>Starter</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Spring Roll">
+                <h3>Spring Roll</h3>
+                <p>Kroket bihun worterl disajikan dengan saus sambal Thailand.</p>
+                <div class="price">Rp 25.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Garlic Casava">
+                <h3>Garlic Casava</h3>
+                <p>Singkong yang digoreng dengan bawang putih dan racikan bumbu spesial ala KopiHip.</p>
+                <div class="price">Rp 25.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Tahu Berontak">
+                <h3>Tahu Berontak</h3>
+                <p>Tahu Goreng dengan racikan ala KopiHip disajikan dengan isian sayur tumis dan cabai hijau.</p>
+                <div class="price">Rp 25.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Nachos">
+                <h3>Nachos</h3>
+                <p>Kripik Jagung disajikan dengan saus bolognaise, pico de galo dan keju.</p>
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Martabak Telor">
+                <h3>Martabak Telor</h3>
+                <p>Martabak spesial yang berisi telur, daging giling dan daun bawang yang disajikan dengan acar.</p>
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chickan Wings">
+                <h3>Chickan Wings</h3>
+                <p>Sayap Ayam goreng tepung dibalur dengan saus BBQ dan biji wijen.</p>
+                <div class="price">Rp 40.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Salads -->
+    <section id="dessert-drinks" class="container">
+        <h2>Salads</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Hip Salads">
+                <h3>Hip Salads</h3>
+                <p>Campuran selada, tomat cerry yang disajikan dengan saus madu balsamic dan roti bawang putih</p>
+                <div class="price">Rp 25.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Gado - Gado">
+                <h3>Gado - Gado</h3>
+                <p>Salad tradisonal Indonesia yang dihidangkan menggunakan saus kacang spesial ala KopiHip, telur rebus, dan kerupuk.</p>
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="The Greens">
+                <h3>The Greens</h3>
+                <p>Campuran selada disajikan dengan potongan daging ayam, pesto, parmesan, dan roti bawang putih.</p>
+                <div class="price">Rp 40.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Breakfast & Brunch -->
+    <section id="dessert-drinks" class="container">
+        <h2>Breakfast & Brunch</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Half Boiled Egg">
+                <h3>Half Boiled Egg</h3>
+                <div class="price">Rp 5.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Toast Bread">
+                <h3>Toast Bread</h3>
+                <p>Roti panggang dengan selai kaya atau selai kacang.</p>
+                <div class="price">Rp 25.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Croissant Sandwich">
+                <h3>Croissant Sandwich</h3>
+                <p>Croissant dengan beef bacon, selada, telur, dan kentang goreng.</p>
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chocolate Lava Cake">
+                <h3>Hip Breakfast</h3>
+                <p>Beef bacon, sosis, telur, sayuran dan kentang goreng.</p>
+                <div class="price">Rp 50.000</div>
+            </div>
+        </div>
+    </section>
+
+  <!-- Asian Selection -->
+    <section id="dessert-drinks" class="container">
+        <h2>Asian Selection</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Soto Mie">
+                <h3>Soto Mie</h3>
+                <p>Makanan khas Jawa Barat yang berisi irisan daging sapi, sayuran, mie kuning dan Kroket.</p>
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Nasi Goreng Kampoeng">
+                <h3>Nasi Goreng Kampoeng</h3>
+                <p>Nasi Goreng tradisional, disajikan dengan bakso, ayam suwir, sosis sapi, telur mata sapi, emping dan acar.</p>
+                <div class="price">Rp 50.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Tom Yum Goong">
+                <h3>Tom Yum Goong</h3>
+                <p>Makanan hidangan laut dengan kaldu khas Thailand.</p>
+                <div class="price">Rp 60.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Sop Buntut">
+                <h3>Sop Buntut</h3>
+                <p>Sup yang dibuat dengan buntut sapi, rempah rempah khas Indonesia dan sayuran disajikan dengan nasi putih, emping dan sambal.</p>
+                <div class="price">Rp 90.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Nasi Goreng Kambing">
+                <h3>Nasi Goreng Kambing</h3>
+                <p>Nasi Goreng dengan daging kambing import. kol parut, telur mata sapi, emping dan acar.</p>
+                <div class="price">Rp 65.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Soto Bogor">
+                <h3>Soto Bogor</h3>
+                <p>Soto santan ciri khas Bogor yang berisi potongan daging sapi disajikan dengan nasi putih dan emping.</p>
+                <div class="price">Rp 50.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chicken Wrap Shawarma">
+                <h3>Chicken Wrap Shawarma</h3>
+                <p>Terdiri dari potongan daging ayam yang diolah dengan rempah-rempah khas Timur Tengah dibungkus dengan roti tortilla bersama dengan sayuran segar.</p>
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chocolate Lava Cake">
+                <h3>Char Kway Teow</h3>
+                <p>Kwetiau goreng yang disajikan dengan udang, bakso ikan, sayur, acar dan cabe rawit kecap asin.</p>
+                <div class="price">Rp 30.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Western Selection -->
+    <section id="dessert-drinks" class="container">
+        <h2>Western Selection</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Fish and Chips">
+                <h3>Fish and Chips</h3>
+                <p>Ikan yang dibalur dengan tepung ala Kopi HiP, digoreng dan disajikan dengan salad, kentang goreng dan saus tartar.</p>
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Fettucine Carbonara">
+                <h3>Fettucine Carbonara</h3>
+                <p>Pasta Fettucine dengan saus krim, beef bacon, jamur dan roti bawang putih.</p>
+                <div class="price">Rp 55.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="HiP Burger">
+                <h3>HiP Burger</h3>
+                <p>Burger keju ganda dengan beef bacon, patty daging sapi, sayur, dan kentang goreng.</p>
+                <div class="price">Rp 60.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Spaghetti Bolognaise">
+                <h3>Spaghetti Bolognaise</h3>
+                <p>Pasta spageti dengan saus tomat, bola daging dan roti bawang putih.</p>
+                <div class="price">Rp 50.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Spaghetti Aglio e Olio">
+                <h3>Spaghetti Aglio e Olio</h3>
+                <p>Pasta spageti dengan tumis cabai bawang putih, udang dan roti bawang putih.</p>
+                <div class="price">Rp 45.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Mushroom Soup">
+                <h3>Mushroom Soup</h3>
+                <p>Sup yang berbahan dasar jamur diberi krim dan roti bawang putih.</p>
+                <div class="price">Rp 40.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Desert -->
+    <section id="dessert-drinks" class="container">
+        <h2>Desert</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Pisang Bakar">
+                <h3>Pisang Bakar</h3>
+                <p>Pisang bakar yang dipanggang dengan mentega dan disajikan dengan parutan keju dan saus coklat.</p>
+                <div class="price">Rp 25.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Fettucine Carbonara">
+                <h3>Tutti Fruity</h3>
+                <p>Campuran buah-buahan yang disajikan dengan saus pedas manis khas Indonesia dan kacang goreng.</p>
+                <div class="price">Rp 25.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chocolate Lava Cake">
+                <h3>Fried Banana</h3>
+                <p>Pisang yang digoreng dengan tepung yang disajikan dengan parutan keju dan saus coklat.</p>
+                <div class="price">Rp 25.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Side Dish -->
+    <section id="dessert-drinks" class="container">
+        <h2>Side Dish</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="French Fries">
+                <h3>French Fries</h3>
+                <p>Kentang goreng yang disajikan dengan bumbu bubuk.</p>
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chocolate Lava Cake">
+                <h3>Mixed Fries</h3>
+                <p>Kentang goreng, Pompom dan Hash brown.</p>
+                <div class="price">Rp 50.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Additional">
+                <h3>Additional</h3>
+                <p>White Steam Rice.</p>
+                <div class="price">Rp 10.000</div>
+            </div>
+        </div>
+    </section>
+  
+  
+  <!-- Coffee -->
+    <section id="dessert-drinks" class="container">
+        <h2>Coffee</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Espresso">
+                <h3>Espresso</h3>
+                
+                <div class="price">Rp 20.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Americano">
+                <h3>Americano</h3>
+                
+                <div class="price">Rp 25.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Americano On The Rock Lemon">
+                <h3>Americano On The Rock Lemon</h3>
+                
+                <div class="price">Rp 25.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Signature Kopi HiP">
+                <h3>Signature Kopi HiP</h3>
+                
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Cappucino">
+                <h3>Cappucino</h3>
+                
+                <div class="price">Rp 30.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Coffee Latte">
+                <h3>Coffee Latte</h3>
+               
+                <div class="price">Rp 30.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Affogato Coffee">
+                <h3>Affogato Coffee</h3>
+                
+                <div class="price">Rp 30.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Non Coffee -->
+    <section id="dessert-drinks" class="container">
+        <h2>Non Coffee</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chocolate">
+                <h3>Chocolate</h3>
+            
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Greentea">
+                <h3>Greentea</h3>
+               
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Red Velvet">
+                <h3>Red Velvet</h3>
+               
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Taro">
+                <h3>Taro</h3>
+                
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Klepon">
+                <h3>Klepon</h3>
+                
+                <div class="price">Rp 35.000</div>
+            </div>
+        </div>
+    </section>
+  
+   <!-- Flavour Coffee Latte -->
+    <section id="dessert-drinks" class="container">
+        <h2>Coffee</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Hazelnut">
+                <h3>Hazelnut</h3>
+                
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Vanilla">
+                <h3>Vanilla</h3>
+               
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Caramel">
+                <h3>Caramel</h3>
+                
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Mochaccino Latte">
+                <h3>Mochaccino Latte</h3>
+               
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Creme Brulee Latte">
+                <h3>Creme Brulee Latte</h3>
+                
+                <div class="price">Rp 35.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Prappucino Cream Blend -->
+    <section id="dessert-drinks" class="container">
+        <h2>Prappucino Cream Blend</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Vanilla">
+                <h3>Vanilla</h3>
+                
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Hazelnut">
+                <h3>Hazelnut</h3>
+               
+                <div class="price">Rp 40.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chocolate Banana Coffee">
+                <h3>Chocolate Banana Coffee</h3>
+                
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Avocado">
+                <h3>Avocado</h3>
+                
+                <div class="price">Rp 40.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Milk Cream Blend -->
+    <section id="dessert-drinks" class="container">
+        <h2>Milk Cream Blend</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Vanilla">
+                <h3>Vanilla</h3>
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chocolate">
+                <h3>Chocolate</h3>
+                <div class="price">Rp 40.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Strawberry">
+                <h3>Strawberry</h3>
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Green Tea">
+                <h3>Green Tea</h3>
+                <div class="price">Rp 40.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Taro">
+                <h3>Taro</h3>
+
+                <div class="price">Rp 40.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Red Velvet">
+                <h3>Red Velvet</h3>
+
+                <div class="price">Rp 40.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Avocado">
+                <h3>Avocado</h3>
+                <div class="price">Rp 40.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Klepon">
+                <h3>Klepon</h3>
+                <div class="price">Rp 40.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Tea -->
+    <section id="dessert-drinks" class="container">
+        <h2>Tea</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Tea (Hot/Ice)">
+                <h3>Tea (Hot/Ice)</h3>
+
+                <div class="price">Rp 15.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Sweet Tea (Hot/Ice)">
+                <h3>Sweet Tea (Hot/Ice)</h3>
+
+                <div class="price">Rp 20.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Lychee Tea">
+                <h3>Lychee Tea</h3>
+
+                <div class="price">Rp 30.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Lemon Tea">
+                <h3>Lemon Tea</h3>
+
+                <div class="price">Rp 20.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Thai Tea">
+                <h3>Thai Tea</h3>
+
+                <div class="price">Rp 30.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Mocktail Mojito -->
+    <section id="dessert-drinks" class="container">
+        <h2>Mocktail Mojito</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Classic">
+                <h3>Classic</h3>
+
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Lychee">
+                <h3>Lychee</h3>
+
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Strawberry">
+                <h3>Strawberry</h3>
+  
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Lychee Yakult">
+                <h3>Lychee Yakult</h3>
+
+                <div class="price">Rp 35.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Honey Lemon Grass">
+                <h3>Honey Lemon Grass</h3>
+
+                <div class="price">Rp 35.000</div>
+            </div>
+          <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Blue Dragon">
+                <h3>Blue Dragon</h3>
+   
+                <div class="price">Rp 35.000</div>
+            </div>
+        </div>
+    </section>
+  
+  <!-- Manual Brew -->
+    <section id="dessert-drinks" class="container">
+        <h2>Manual Brew</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Pandan Crème Brûlée">
+                <h3>Pandan Crème Brûlée</h3>
+                <p>Indulge in this creamy, tropical delight.</p>
+                <div class="price">Rp 65.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Pandan Crème Brûlée">
+                <h3>Pandan Crème Brûlée</h3>
+                <p>Indulge in this creamy, tropical delight.</p>
+                <div class="price">Rp 65.000</div>
+            </div>
+        </div>
+    </section>
+  
+  
+  <!-- Additional -->
+    <section id="dessert-drinks" class="container">
+        <h2>Mocktail Mojito</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="V.60 Coffee">
+                <h3>V.60 Coffee</h3>
+
+                <div class="price">Rp 25.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Vietnam Drip">
+                <h3>Vietnam Drip</h3>
+
+                <div class="price">Rp 30.000</div>
+            </div>
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1606312619070-d48b4c652a52?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80" alt="Chocolate Lava Cake">
+                <h3>ADDITIONAL</h3>
+                <p>Extra Shoot, Extra Topping, Extra Flavor Syrup.</p>
+                <div class="price">Rp 10.000</div>
+            </div>
+        </div>
+    </section>
+ 
+    <!-- Reserve / Order -->
+    <section id="reserve" class="reserve">
+        <h2>Reserve Your Menu</h2>
+        <p>Experience premium dining at our resort. Book now for couples, families, or a relaxing staycation.</p>
+        <a href="#" class="btn">Reserve Now</a>
+    </section>
+</body>
+</html>
